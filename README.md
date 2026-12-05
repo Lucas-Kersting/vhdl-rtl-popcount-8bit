@@ -1,72 +1,82 @@
-# 8-Bit Population Count (Hamming Weight) Accelerator — VHDL RTL
+# Acelerador de Population Count (8 bits) em VHDL — Arquitetura RTL
 
-Hardware accelerator designed in **VHDL** to compute the **Population Count** (Hamming Weight — number of `'1'` bits) of an 8-bit input vector (`i_X[7:0]`). The architecture follows the **Register-Transfer Level (RTL)** design methodology (Control Unit + Datapath separation), synthesized and verified on an **Intel Cyclone V FPGA (`5CSEMA5F31C6` / Terasic DE1-SoC)**.
+![VHDL CI](https://github.com/Lucas-Kersting/vhdl-rtl-popcount-8bit/actions/workflows/vhdl-ci.yml/badge.svg)
+
+Acelerador de hardware desenvolvido em **VHDL** para calcular o **Population Count** (Peso de Hamming — quantidade de bits `'1'`) de um vetor de entrada de 8 bits (`i_X[7:0]`). O circuito foi projetado seguindo a metodologia **RTL** (separação entre Bloco de Controle e Bloco Operativo), sintetizado e validado em uma FPGA **Intel Cyclone V (`5CSEMA5F31C6` / Terasic DE1-SoC)**.
 
 ---
 
-## Architecture Overview
 
-The system is partitioned into two hierarchical blocks instantiated inside `popcount_top`:
+## O que é Population Count (*Popcount*)?
 
-* **Control Unit (`popcount_control`):** An 8-state Finite State Machine (`s_S0` to `s_S7`) with asynchronous active-high reset (`i_RST`) that manages the `i_GO` / `o_RDY` handshake protocol and drives the datapath control signals (`o_X_SEL`, `o_X_ENA`, `o_CONT_SEL`, `o_CONT_ENA`, `o_D_LD`).
-* **Datapath (`popcount_datapath`):** Modular structural block composed of 8 dedicated hardware components that shift the input word right bit-by-bit, inspect the least significant bit (`o_X_LSB`), check for zero termination (`o_X_EQ_0`), and increment a 4-bit accumulator (`o_D[3:0]`).
+* **Popcount (*Population Count* / Peso de Hamming):** Operação que conta quantos bits iguais a `'1'` existem em uma palavra binária (por exemplo, para a entrada `10110110`, o resultado é `5`). É uma primitiva fundamental em hardware para aplicações de criptografia, códigos corretores de erro (ECC), visão computacional e processamento digital de sinais.
 
-### Interface Signals
+---
 
-| Signal | Direction | Width | Description |
+## Visão Geral da Arquitetura
+
+O sistema é particionado em dois blocos hierárquicos instanciados dentro da entidade de topo `popcount_top`:
+
+* **Unidade de Controle (`popcount_control`):** Máquina de Estados Finitos (FSM) de 8 estados (`s_S0` a `s_S7`) com reset assíncrono ativo em nível alto (`i_RST`), responsável pelo protocolo de sincronização (*handshake* `i_GO` / `o_RDY`) e pelo acionamento dos sinais de controle do datapath (`o_X_SEL`, `o_X_ENA`, `o_CONT_SEL`, `o_CONT_ENA`, `o_D_LD`).
+* **Bloco Operativo / Datapath (`popcount_datapath`):** Bloco estrutural modular composto por 8 componentes de hardware dedicados que deslocam a palavra de entrada bit a bit para a direita, inspecionam o bit menos significativo (`o_X_LSB`), verificam a condição de parada (`o_X_EQ_0`) e incrementam um acumulador de 4 bits (`o_D[3:0]`).
+
+### Sinais de Interface
+
+| Sinal | Direção | Largura | Descrição |
 | :--- | :---: | :---: | :--- |
-| `i_CLK` | Input | 1-bit | System clock (50 MHz on DE1-SoC) |
-| `i_RST` | Input | 1-bit | Asynchronous active-high reset (`'1'` resets FSM and registers) |
-| `i_GO` | Input | 1-bit | Start execution trigger (`'1'` initiates bit counting) |
-| `i_X` | Input | 8-bit | Input data byte to evaluate |
-| `o_D` | Output | 4-bit | Computed count of `'1'` bits (`0` to `8`) |
-| `o_RDY` | Output | 1-bit | Handshake status flag (`'1'` when idle/completed, `'0'` while busy) |
+| `i_CLK` | Entrada | 1 bit | Clock do sistema (50 MHz na placa DE1-SoC) |
+| `i_RST` | Entrada | 1 bit | Reset assíncrono ativo em nível alto (`'1'` reinicia a FSM e os registradores) |
+| `i_GO` | Entrada | 1 bit | Gatilho de início de execução (`'1'` inicia a contagem de bits) |
+| `i_X` | Entrada | 8 bits | Byte de dados de entrada a ser avaliado |
+| `o_D` | Saída | 4 bits | Quantidade calculada de bits `'1'` (`0` a `8`) |
+| `o_RDY` | Saída | 1 bit | Sinal de status (`'1'` quando ocioso/concluído, `'0'` enquanto processa) |
 
 ---
 
-## Repository Structure
+## Estrutura do Repositório
 
-* `src/` — 11 modular VHDL design files (`popcount_top.vhd`, `popcount_control.vhd`, `popcount_datapath.vhd`, `mux2x1_8bits.vhd`, `reg_8bit.vhd`, `shifter_8bit.vhd`, `compEq_8bit.vhd`, `lsb_1bit.vhd`, `adder_inc_4bit.vhd`, `mux2x1_4bit.vhd`, `reg_4bit.vhd`)
-* `tb/` — Self-checking testbench (`testbench.vhd`) with automated assertions
-* `docs/` — Quartus Prime RTL Viewer (`rtl_viewer.png`, `rtl_datapath.png`, `rtl_control.png`), State Machine Viewer (`fsm_viewer.png`, `fsm_table.png`), and ModelSim waveform (`waveform_modelsim.png`)
+* `src/` — 11 arquivos modulares de design VHDL sintetizável (`popcount_top.vhd`, `popcount_control.vhd`, `popcount_datapath.vhd`, `mux2x1_8bits.vhd`, `reg_8bit.vhd`, `shifter_8bit.vhd`, `compEq_8bit.vhd`, `lsb_1bit.vhd`, `adder_inc_4bit.vhd`, `mux2x1_4bit.vhd`, `reg_4bit.vhd`)
+* `tb/` — Testbench autoverificável (`testbench.vhd`) com asserções automatizadas (`assert`)
+* `docs/` — Capturas do Quartus Prime RTL Viewer (`rtl_viewer.png`, `rtl_datapath.png`, `rtl_control.png`), State Machine Viewer (`fsm_viewer.png`, `fsm_table.png`) e forma de onda do ModelSim (`waveform_modelsim.png`)
+* `.github/workflows/` — Pipeline de Integração Contínua (GitHub Actions) que compila e simula o circuito automaticamente com GHDL a cada *push* ou *Pull Request*
 
 ---
 
-## Synthesis & Resource Utilization
+## Síntese e Utilização de Recursos
 
-Synthesized in **Intel Quartus Prime 20.1 Lite Edition** targeting the **Cyclone V `5CSEMA5F31C6`** device with zero errors and zero inferred latches:
+Sintetizado no **Intel Quartus Prime 20.1 Lite Edition** para o dispositivo **Cyclone V `5CSEMA5F31C6`** com zero erros e zero *latches* inferidos:
 
-* **Total Logic Cells:** 27
-* **Total Registers (Flip-Flops):** 24 (`8` input shift register + `4` counter register + `4` output register + `8` one-hot FSM state flip-flops)
-* **I/O Pins Used:** 16 (`11` inputs, `5` outputs)
+* **Total de Células Lógicas:** 27
+* **Total de Registradores (Flip-Flops):** 24 (`8` do registrador de deslocamento + `4` do contador + `4` da saída + `8` flip-flops *one-hot* da FSM)
+* **Pinos de I/O Utilizados:** 16 (`11` entradas, `5` saídas)
 
-### Quartus Netlist & State Machine Views
+### Diagramas RTL e Máquina de Estados (Quartus Prime)
 
-#### Top-Level RTL Interconnection (`popcount_top`)
+#### Interconexão RTL de Topo (`popcount_top`)
 ![Top-Level RTL Viewer](docs/rtl_viewer.png)
 
-#### Datapath & Control Unit Internals
+#### Arquitetura Interna do Datapath e Unidade de Controle
 ![Datapath RTL](docs/rtl_datapath.png)
 ![Control Unit RTL](docs/rtl_control.png)
 
-#### Finite State Machine (`s_S0` – `s_S7`)
+#### Máquina de Estados Finitos (`s_S0` – `s_S7`)
 ![State Machine Diagram](docs/fsm_viewer.png)
 ![State Transition Table](docs/fsm_table.png)
 
 ---
 
-## Functional Verification (ModelSim)
+## Verificação Funcional e Integração Contínua (CI)
 
-The self-checking testbench (`tb/testbench.vhd`) validates reset behavior, edge-triggered state transitions, handshake synchronization (`i_GO` / `o_RDY`), and automated `assert` checks across multiple test vectors:
+O testbench autoverificável (`tb/testbench.vhd`) valida o comportamento do reset, as transições síncronas de estado, o *handshake* (`i_GO` / `o_RDY`) e checagens automáticas via `assert`:
 
-1. **Test Vector 1 (`i_X = 10110110` / `0xB6`):** Counts 5 high bits and outputs `o_D = 0101` (`5`).
-2. **Test Vector 2 (`i_X = 01101010` / `0x6A`):** Holds the previous result during computation, updates to `o_D = 0100` (`4`) upon completion, and asserts `o_RDY = '1'` once `i_GO` returns low.
+1. **Vetor de Teste 1 (`i_X = 10110110` / `0xB6`):** Conta 5 bits em nível alto e apresenta `o_D = 0101` (`5`).
+2. **Vetor de Teste 2 (`i_X = 01101010` / `0x6A`):** Mantém o resultado anterior durante o processamento, atualiza para `o_D = 0100` (`4`) ao concluir e ativa `o_RDY = '1'` após `i_GO` retornar a zero.
 
 ![ModelSim Simulation Waveform](docs/waveform_modelsim.png)
 
-### How to Run Simulation (ModelSim)
+### Como Rodar a Simulação Localmente (ModelSim)
 
-Open ModelSim in the repository root and run the following commands in the **Transcript** console:
+Abra o ModelSim na raiz do repositório e execute no console **Transcript**:
 
 ```tcl
 vlib work
