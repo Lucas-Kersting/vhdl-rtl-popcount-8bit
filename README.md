@@ -28,7 +28,7 @@ The system is partitioned into two hierarchical blocks instantiated inside `popc
 
 * `src/` — 11 modular VHDL design files (`popcount_top.vhd`, `popcount_control.vhd`, `popcount_datapath.vhd`, `mux2x1_8bits.vhd`, `reg_8bit.vhd`, `shifter_8bit.vhd`, `compEq_8bit.vhd`, `lsb_1bit.vhd`, `adder_inc_4bit.vhd`, `mux2x1_4bit.vhd`, `reg_4bit.vhd`)
 * `tb/` — Self-checking testbench (`testbench.vhd`) with automated assertions
-* `docs/` — Quartus Prime RTL Viewer (`rtl_viewer.png`), State Machine Viewer (`fsm_viewer.png`), and ModelSim waveform (`waveform_modelsim.png`)
+* `docs/` — Quartus Prime RTL Viewer (`rtl_viewer.png`, `rtl_datapath.png`, `rtl_control.png`), State Machine Viewer (`fsm_viewer.png`, `fsm_table.png`), and ModelSim waveform (`waveform_modelsim.png`)
 
 ---
 
@@ -42,8 +42,16 @@ Synthesized in **Intel Quartus Prime 20.1 Lite Edition** targeting the **Cyclone
 
 ### Quartus Netlist & State Machine Views
 
-![RTL Viewer](docs/rtl_viewer.png)
-![State Machine Viewer](docs/fsm_viewer.png)
+#### Top-Level RTL Interconnection (`popcount_top`)
+![Top-Level RTL Viewer](docs/rtl_viewer.png)
+
+#### Datapath & Control Unit Internals
+![Datapath RTL](docs/rtl_datapath.png)
+![Control Unit RTL](docs/rtl_control.png)
+
+#### Finite State Machine (`s_S0` – `s_S7`)
+![State Machine Diagram](docs/fsm_viewer.png)
+![State Transition Table](docs/fsm_table.png)
 
 ---
 
