@@ -9,7 +9,7 @@ Acelerador de hardware desenvolvido em **VHDL** para calcular o **Population Cou
 
 ## O que é Population Count (*Popcount*)?
 
-* **Popcount (*Population Count* / Peso de Hamming):** Operação que conta quantos bits iguais a `'1'` existem em uma palavra binária (por exemplo, para a entrada `10110110`, o resultado é `5`). É uma primitiva fundamental em hardware para aplicações de criptografia, códigos corretores de erro (ECC), visão computacional e processamento digital de sinais.
+* **Popcount (*Population Count* / Hamming Weight):** Operação que conta quantos bits iguais a `'1'` existem em uma palavra binária (por exemplo, para a entrada `10110110`, o resultado é `5`). É uma primitiva fundamental em hardware para aplicações de criptografia, códigos corretores de erro (ECC), visão computacional e processamento digital de sinais.
 * **Hamming Weight (*Peso de Hamming*):** Termo matemático e da teoria da informação que define o número de símbolos diferentes de zero em uma sequência — no contexto binário, corresponde exatamente à quantidade de bits `'1'` presentes na palavra, sendo também usado para calcular a distância de Hamming entre dois vetores (`HW(A ⊕ B)`).
 
 ---
