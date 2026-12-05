@@ -2,7 +2,7 @@
 
 ![VHDL CI](https://github.com/Lucas-Kersting/vhdl-rtl-popcount-8bit/actions/workflows/vhdl-ci.yml/badge.svg)
 
-Acelerador de hardware desenvolvido em **VHDL** para calcular o **Population Count** (Peso de Hamming — quantidade de bits `'1'`) de um vetor de entrada de 8 bits (`i_X[7:0]`). O circuito foi projetado seguindo a metodologia **RTL** (separação entre Bloco de Controle e Bloco Operativo), sintetizado e validado em uma FPGA **Intel Cyclone V (`5CSEMA5F31C6` / Terasic DE1-SoC)**.
+Acelerador de hardware desenvolvido em **VHDL** para calcular o **Population Count** (Hamming Weight — quantidade de bits `'1'`) de um vetor de entrada de 8 bits (`i_X[7:0]`). O circuito foi projetado seguindo a metodologia **RTL** (separação entre Bloco de Controle e Bloco Operativo), sintetizado e validado em uma FPGA **Intel Cyclone V (`5CSEMA5F31C6` / Terasic DE1-SoC)**.
 
 ---
 
