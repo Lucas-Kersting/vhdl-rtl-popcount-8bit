@@ -1,0 +1,43 @@
+name: VHDL Simulation CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  simulate:
+    name: Compile & Simulate Testbench (GHDL)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install GHDL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghdl
+
+      - name: Analyze VHDL Design & Testbench
+        run: |
+          ghdl -a --std=08 \
+            src/mux2x1_8bits.vhd \
+            src/reg_8bit.vhd \
+            src/shifter_8bit.vhd \
+            src/compEq_8bit.vhd \
+            src/lsb_1bit.vhd \
+            src/adder_inc_4bit.vhd \
+            src/mux2x1_4bit.vhd \
+            src/reg_4bit.vhd \
+            src/popcount_datapath.vhd \
+            src/popcount_control.vhd \
+            src/popcount_top.vhd \
+            tb/testbench.vhd
+
+      - name: Elaborate Testbench
+        run: ghdl -e --std=08 testbench
+
+      - name: Run Simulation (90ns)
+        run: ghdl -r --std=08 testbench --stop-time=90ns --assert-level=error
